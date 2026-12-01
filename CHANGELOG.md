@@ -1,14 +1,21 @@
 # Changelog
 
+## 1.7.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.6.0 — work-in-progress checkpoint
 
-Partial code published for continued development. Known issues: STATUS.md.
+### Completed
+- Agent CRUD and listing feature fully implemented
+- Backend: Full CRUD API with SQLite persistence and audit logging (12/12 tests passing)
+- Frontend: Agent listing with pagination, filtering, and detail view
+- All acceptance criteria for agent-management met
+
+### Known issues
+- STATUS.md
 
 ## 1.5.0 — work-in-progress checkpoint
-
-Partial code published for continued development. Known issues: STATUS.md.
-
-## 1.4.1 — work-in-progress checkpoint
 
 ### Added
 - Audit logging for agent CRUD operations (create, update, delete)

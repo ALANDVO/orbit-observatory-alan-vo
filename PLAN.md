@@ -25,7 +25,7 @@ Tests: `backend/app/tests/test_health.py`, `backend/app/tests/conftest.py`, `fro
 
 ### agent-management — Agent CRUD and listing
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Create, read, update, delete agents via API

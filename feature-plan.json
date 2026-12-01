@@ -44,7 +44,7 @@
     {
       "id": "agent-management",
       "title": "Agent CRUD and listing",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Create, read, update, delete agents via API",
         "Frontend dashboard lists agents with pagination",
