@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-agent-management
+workflow-execution
 
 ## Roadmap
 
@@ -39,12 +39,16 @@ Tests: `backend/app/tests/test_agents.py`
 
 ### workflow-execution — Workflow execution and monitoring
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Define workflows as DAGs of agent steps
 - Execute workflows with status tracking
 - View execution history and logs
+
+Implementation: `backend/app/models/workflow.py`, `backend/app/schemas/workflow.py`, `backend/app/api/workflows.py`, `backend/app/main.py`
+
+Tests: `backend/app/tests/test_workflows.py`
 
 ### oidc-auth — OIDC authentication with Keycloak
 
