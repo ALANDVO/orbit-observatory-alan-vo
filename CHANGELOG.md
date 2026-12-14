@@ -1,58 +1,27 @@
 # Changelog
 
-## 1.7.0 — work-in-progress checkpoint
+## 1.8.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
 
-## 1.6.0 — work-in-progress checkpoint
-
-### Completed
-- Agent CRUD and listing feature fully implemented
-- Backend: Full CRUD API with SQLite persistence and audit logging (12/12 tests passing)
-- Frontend: Agent listing with pagination, filtering, and detail view
-- All acceptance criteria for agent-management met
-
-### Known issues
-- STATUS.md
-
-## 1.5.0 — work-in-progress checkpoint
+## [1.7.1] - 2026-12-14
 
 ### Added
-- Audit logging for agent CRUD operations (create, update, delete)
-- AuditLog model tracks entity, action, old_data, and new_data in SQLite
+- **Workflow execution and monitoring** feature
+  - Define workflows as DAGs of agent steps via `POST /api/v1/workflows`
+  - Execute workflows with status tracking via `POST /api/v1/workflows/{id}/execute`
+  - View execution history and logs via `GET /api/v1/workflows/{id}/steps`
+  - Add steps to workflows via `POST /api/v1/workflows/{id}/steps`
+  - Update step status/output via `PATCH /api/v1/workflows/{id}/steps/{step_id}`
+- SQLAlchemy models: `Workflow`, `WorkflowStep` (`backend/app/models/workflow.py`)
+- Pydantic schemas: workflow CRUD and step management (`backend/app/schemas/workflow.py`)
+- API routes registered under `/api/v1/workflows` tag
 
 ### Changed
-- Updated `backend/app/api/agents.py` to create audit entries on agent lifecycle events
-- Updated PLAN.md and STATUS.md to reflect agent-management progress
+- Updated `backend/app/main.py` to include workflows router
 
-## 1.4.0 — work-in-progress checkpoint
-
-Partial code published for continued development. Known issues: STATUS.md.
-
-## 1.3.0 — work-in-progress checkpoint
-
-Partial code published for continued development. Known issues: STATUS.md.
-
-## 1.2.0 — work-in-progress checkpoint
-
-Partial code published for continued development. Known issues: STATUS.md.
-
-## 1.1.0 — work-in-progress checkpoint
-
-### Added
-- Agent management backend API (CRUD operations)
-- Agent SQLAlchemy model with name, description, system_prompt, config, is_active
-- Pydantic schemas for agent create, update, response, and paginated list
-- RESTful API endpoints: POST/GET/PATCH/DELETE /api/v1/agents
-- Agent listing with pagination and active status filtering
-- Comprehensive test suite for agent API (12 tests)
-
-### Changed
-- Updated PLAN.md and feature-plan.json to reflect agent-management progress
-
-## 1.0.0 — work-in-progress checkpoint
-
-Partial code published for continued development. Known issues: STATUS.md.
+### Fixed
+- N/A for this round
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "agent-management",
+  "current_feature": "workflow-execution",
   "features": [
     {
       "id": "skeleton",
@@ -66,14 +66,21 @@
     {
       "id": "workflow-execution",
       "title": "Workflow execution and monitoring",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "Define workflows as DAGs of agent steps",
         "Execute workflows with status tracking",
         "View execution history and logs"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/models/workflow.py",
+        "backend/app/schemas/workflow.py",
+        "backend/app/api/workflows.py",
+        "backend/app/main.py"
+      ],
+      "tests": [
+        "backend/app/tests/test_workflows.py"
+      ]
     },
     {
       "id": "oidc-auth",
