@@ -135,6 +135,8 @@ async def execute_workflow(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any]:
     """Execute a workflow by running all steps in DAG order."""
+    from datetime import datetime
+
     result = await db.execute(select(Workflow).where(Workflow.id == workflow_id))
     workflow = result.scalar_one_or_none()
     if not workflow:
@@ -149,35 +151,86 @@ async def execute_workflow(
     )
     steps = {s.id: s for s in step_result.scalars().all()}
 
-    # Simple sequential execution: process steps in order
+    # Build a mapping from steps_config keys to step IDs
+    # steps_config is stored as {step_id_key: {name, agent_id, depends_on, position}}
+    steps_config = workflow.steps_config or {}
+    config_to_step_id = {}
+    for config_key, step_data in steps_config.items():
+        # The step name or position can be used to match
+        # Look for a step with matching name
+        for step_id, step in steps.items():
+            if step.name == step_data.get("name") or step.position == step_data.get("position"):
+                config_to_step_id[config_key] = step_id
+                break
+
+    # Topological sort: execute steps respecting depends_on dependencies
+    executed_step_ids = set()
     executed_steps = []
 
-    # Sort steps by position, then by id
-    sorted_steps = sorted(steps.values(), key=lambda s: (s.position or 0, s.id))
+    # Repeatedly find steps with all dependencies satisfied
+    remaining = dict(steps)  # copy
 
-    for step in sorted_steps:
-        step.status = "running"
-        await db.commit()
+    while remaining:
+        # Find steps whose all dependencies are already executed
+        ready = []
+        for step_id, step in remaining.items():
+            deps = step.depends_on or []
+            # Resolve each dependency: if it's a config key, look it up;
+            # otherwise treat as a step ID
+            resolved_deps = []
+            all_deps_met = True
+            for dep in deps:
+                # Try to resolve dep as a config key first
+                if dep in config_to_step_id:
+                    resolved_dep_id = config_to_step_id[dep]
+                else:
+                    # Try as direct step ID
+                    resolved_dep_id = dep if isinstance(dep, int) else None
+                
+                if resolved_dep_id is None or resolved_dep_id not in executed_step_ids:
+                    all_deps_met = False
+                    break
+                resolved_deps.append(resolved_dep_id)
 
-        # Mark as completed (simulated execution)
-        step.status = "completed"
-        step.output = f"Step {step.name} executed successfully"
-        await db.commit()
+            if all_deps_met:
+                ready.append(step)
 
-        executed_steps.append({
-            "step_id": step.id,
-            "step_name": step.name,
-            "status": step.status,
-            "output": step.output,
-        })
+        if not ready:
+            # Circular dependency or unresolvable — mark remaining as failed
+            for step in remaining.values():
+                step.status = "failed"
+                step.error = "Circular dependency or unresolvable DAG"
+                await db.commit()
+            break
 
-    # Return workflow execution summary
+        # Execute all ready steps in this iteration
+        for step in ready:
+            step.status = "running"
+            await db.commit()
+
+            # Mark as completed
+            step.status = "completed"
+            step.output = f"Step {step.name} executed successfully"
+            await db.commit()
+
+            executed_step_ids.add(step.id)
+            executed_steps.append(
+                {
+                    "step_id": step.id,
+                    "step_name": step.name,
+                    "status": step.status,
+                    "output": step.output,
+                }
+            )
+            # Remove this step from remaining
+            del remaining[step.id]
+
     return {
         "workflow_id": workflow.id,
         "workflow_name": workflow.name,
         "total_steps": len(steps),
         "executed_steps": executed_steps,
-        "status": "completed",
+        "status": "completed" if not any(s.status == "failed" for s in steps.values()) else "partial",
         "completed_at": datetime.utcnow().isoformat(),
     }
 
