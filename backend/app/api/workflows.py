@@ -146,6 +146,17 @@ async def execute_workflow(
         )
 
     # Get all steps for this workflow
+    if not workflow.steps_config:
+        return {
+            'workflow_id': workflow.id,
+            'workflow_name': workflow.name,
+            'total_steps': 0,
+            'executed_steps': [],
+            'status': 'completed',
+            'completed_at': datetime.utcnow().isoformat(),
+        }
+
+    # Get all steps for this workflow
     step_result = await db.execute(
         select(WorkflowStep).where(WorkflowStep.workflow_id == workflow_id)
     )
